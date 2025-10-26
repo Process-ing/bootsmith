@@ -42,10 +42,12 @@ check_usb() {
 }
 
 check_deps() {
-    if ! command -v sudo aria2c dd ventoy > /dev/null 2>&1; then
-        echo "Error: sudo is not installed. Please install sudo and try again."
-        exit 1
-    fi
+    for dep in sudo aria2c dd ventoy; do
+        if ! command -v "$dep" > /dev/null 2>&1; then
+            echo "Error: $dep is not installed. Please install $dep and try again."
+            exit 1
+        fi
+    done
 }
 
 download_isos() {
