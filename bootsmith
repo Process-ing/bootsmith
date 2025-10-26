@@ -42,7 +42,13 @@ check_usb() {
 }
 
 check_deps() {
-    for dep in sudo aria2c dd ventoy; do
+    if [ "$DOWNLOAD_ONLY" -eq 1 ]; then
+        deps="aria2c"
+    else
+        deps="sudo aria2c dd ventoy lsblk mount umount mktemp"
+    fi
+
+    for dep in $deps; do
         if ! command -v "$dep" > /dev/null 2>&1; then
             echo "Error: $dep is not installed. Please install $dep and try again."
             exit 1
@@ -77,7 +83,7 @@ copy_isos() {
     echo "Copying ISO files to Ventoy partition..."
     for iso in ./iso/*.iso; do
         echo "Copying $iso..."
-        dd if="$iso" of="$MOUNT_POINT/$(basename "$iso")" bs=4M oflag=direct conv=fdatasync status=progress || { echo "Failed to copy $iso"; sudo umount "$MOUNT_POINT"; rmdir "$MOUNT_POINT"; exit 1; }
+        dd if="$iso" of="$MOUNT_POINT/$(basename "$iso")" bs=4M oflag=direct conv=fdatasync status=progress || { echo "Failed to copy $iso"; umount "$MOUNT_POINT"; rmdir "$MOUNT_POINT"; exit 1; }
     done
 }
 
@@ -124,6 +130,7 @@ if [ "$DOWNLOAD_ONLY" -eq 1 ]; then
     exit 0
 fi
 
+check_deps
 check_sudo
 check_usb
 download_isos
